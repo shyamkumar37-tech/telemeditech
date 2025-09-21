@@ -1,0 +1,20 @@
+{
+  "name": "telemedicine-platform",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "bootstrap": "npm install --workspaces",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces",
+    "build": "npm run build --workspaces",
+    "start:backend": "npm --workspace backend run start",
+    "start:frontend": "npm --workspace frontend run dev"
+  },
+  "devDependencies": {
+    "eslint": "^8.35.0"
+  }
+}

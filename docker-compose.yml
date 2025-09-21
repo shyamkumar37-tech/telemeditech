@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:13
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - telemed_net
+
+  redis:
+    image: redis:latest
+    restart: always
+    networks:
+      - telemed_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/Dockerfile.backend
+    environment:
+      - PORT=${BACKEND_PORT}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET}
+      - OTP_EXPIRATION_MINUTES=${OTP_EXPIRATION_MINUTES}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - NODE_ENV=${NODE_ENV}
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - ${BACKEND_PORT}:${BACKEND_PORT}
+    networks:
+      - telemed_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infrastructure/Dockerfile.frontend
+    environment:
+      - VITE_API_URL=http://localhost:${BACKEND_PORT}
+      - VITE_FRONTEND_URL=http://localhost:${FRONTEND_PORT}
+      - NODE_ENV=${NODE_ENV}
+    ports:
+      - ${FRONTEND_PORT}:3000
+    depends_on:
+      - backend
+    networks:
+      - telemed_net
+
+volumes:
+  pgdata:
+
+networks:
+  telemed_net:
+    driver: bridge

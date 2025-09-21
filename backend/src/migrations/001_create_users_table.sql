@@ -1,0 +1,10 @@
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE IF NOT EXISTS users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT,
+  phone TEXT UNIQUE NOT NULL,
+  role TEXT NOT NULL,
+  language TEXT NOT NULL DEFAULT 'en',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
